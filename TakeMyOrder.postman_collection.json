@@ -328,6 +328,196 @@
                             "response": []
                         },
                         {
+                            "name": "[SUCCESS] Forgot Password (Customer)",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{gateway_url}}/auth/password/forgot/customer",
+                                    "host": [
+                                        "{{gateway_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "password",
+                                        "forgot",
+                                        "customer"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"email\": \"new.customer@takemyorder.com\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "[SUCCESS] Validate Reset Token (Customer)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{gateway_url}}/auth/password/reset/customer/validate?token={{resetToken}}",
+                                    "host": [
+                                        "{{gateway_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "password",
+                                        "reset",
+                                        "customer",
+                                        "validate"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "token",
+                                            "value": "{{resetToken}}"
+                                        }
+                                    ]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "[SUCCESS] Reset Password (Customer)",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{gateway_url}}/auth/password/reset/customer",
+                                    "host": [
+                                        "{{gateway_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "password",
+                                        "reset",
+                                        "customer"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"token\": \"{{resetToken}}\",\n    \"newPassword\": \"YeniSifre.123!\",\n    \"newPasswordConfirm\": \"YeniSifre.123!\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "[SUCCESS] Forgot Password (Merchant)",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{gateway_url}}/auth/password/forgot/merchant",
+                                    "host": [
+                                        "{{gateway_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "password",
+                                        "forgot",
+                                        "merchant"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"email\": \"merchant@takemyorder.com\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "[SUCCESS] Validate Reset Token (Merchant)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{gateway_url}}/auth/password/reset/merchant/validate?token={{resetToken}}",
+                                    "host": [
+                                        "{{gateway_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "password",
+                                        "reset",
+                                        "merchant",
+                                        "validate"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "token",
+                                            "value": "{{resetToken}}"
+                                        }
+                                    ]
+                                }
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "[SUCCESS] Reset Password (Merchant)",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{gateway_url}}/auth/password/reset/merchant",
+                                    "host": [
+                                        "{{gateway_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "password",
+                                        "reset",
+                                        "merchant"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"token\": \"{{resetToken}}\",\n    \"newPassword\": \"YeniMerchantSifre.123!\",\n    \"newPasswordConfirm\": \"YeniMerchantSifre.123!\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "response": []
+                        },
+                        {
                             "name": "[SUCCESS] Admin Login",
                             "request": {
                                 "method": "POST",

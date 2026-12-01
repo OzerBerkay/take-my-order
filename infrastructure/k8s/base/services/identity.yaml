@@ -240,6 +240,77 @@ spec:
                 configMapKeyRef:
                   name: service-config
                   key: SWAGGER_ENABLED
+
+            # --- Mail & Password Reset Ayarları ---
+            - name: SPRING_MAIL_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: SPRING_MAIL_HOST
+                  optional: true
+
+            - name: SPRING_MAIL_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: SPRING_MAIL_PORT
+                  optional: true
+
+            - name: MAIL_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: service-secrets
+                  key: MAIL_USERNAME
+                  optional: true
+
+            - name: MAIL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: service-secrets
+                  key: MAIL_PASSWORD
+                  optional: true
+
+            - name: FRONTEND_CUSTOMER_URL
+              valueFrom:
+                secretKeyRef:
+                  name: service-secrets
+                  key: FRONTEND_CUSTOMER_URL
+                  optional: true
+
+            - name: FRONTEND_MERCHANT_URL
+              valueFrom:
+                secretKeyRef:
+                  name: service-secrets
+                  key: FRONTEND_MERCHANT_URL
+                  optional: true
+
+            - name: FRONTEND_RESET_PASSWORD_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: FRONTEND_RESET_PASSWORD_PATH
+                  optional: true
+
+            - name: PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES
+                  optional: true
+
+            - name: PASSWORD_RESET_COOLDOWN_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: PASSWORD_RESET_COOLDOWN_SECONDS
+                  optional: true
+
+            - name: PASSWORD_RESET_HOURLY_MAX_REQUESTS
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: PASSWORD_RESET_HOURLY_MAX_REQUESTS
+                  optional: true
 ---
 apiVersion: v1
 kind: Service
