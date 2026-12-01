@@ -14,6 +14,7 @@ Engineering distributed microservices requires explicit trade-offs across availa
 | **ADR&#8209;006** | **Native ARM64 Jenkins + SSH Stream** over QEMU Actions | **Accepted** · [ARM64 Jenkins CI/CD](jenkins-ci-cd-pipeline.md) |
 | **ADR&#8209;007** | **Apache Avro + Schema Registry** over Raw Kafka JSON | **Accepted** · [Avro Contracts](../distributed-systems/avro-contracts.md) |
 | **ADR&#8209;008** | **`O(1)` Role Redis Revocation** over `O(N)` Fan-Out | **Accepted** · [Token Revocation](../security/token-lifecycle-and-revocation.md) |
+| **ADR&#8209;009** | **Panel-Isolated Redis/SMTP Reset** over Keycloak Hosted UI | **Accepted** · [Password Reset Architecture](../security/password-reset-architecture.md) |
 
 ---
 
@@ -137,3 +138,17 @@ flowchart TD
 * **Option B — `O(1)` Role-Level Timestamp Key + Batched `MGET`:** Execute a single Redis write (`role:{roleId}:revoke` → `{"type":"role_updated","iat":<epoch_sec>}`, `5m` TTL). Authentication filters (`JwtSecurityFilter`, `JwtAuthenticationFilter`) perform one batched Redis `MGET` across `user`, `sid`, and token `role_ids`, rejecting tokens where `iat <= revokedIat + 5` (5-second NTP clock-skew grace window) with HTTP `401` (`ACCESS_TOKEN_REVOKED`).
 
 **Decision & Consequences:** Adopted **Option B**. Reduces revocation writes from `O(N)` to **`O(1)`** with zero SQL joins on role edits, triggers silent token refresh on clients without forced logout, and preserves checkout availability via fail-open handling in domain filters if Redis becomes temporarily unreachable.
+
+---
+
+## ADR-009: Panel-Isolated Redis/SMTP Password Reset vs. Keycloak Hosted Flow
+
+**Status:** Accepted · **Scope:** Account Recovery & Secret Governance (`identity-service`, `gateway-service`, K8s Secrets)
+
+**Context & Evaluated Options:** Self-service password recovery had to serve isolated Customer (`<domain>.com`) and Merchant (`partners.<domain>.com`) Angular portals without exposing Keycloak's hosted web UI, without opening public recovery for `INTERNAL` backoffice accounts, and without committing SMTP credentials or live production portal domains into Git:
+
+* **Option A — Keycloak Hosted `execute-actions-email` + Hosted Reset UI:** Redirects end users onto Keycloak's domain, breaks native portal branding and SPA routing, complicates panel-specific URL generation (`CUSTOMER` vs. `MERCHANT`), and weakens anti-enumeration control over cross-panel requests.
+* **Option B — PostgreSQL Reset Token Table + Plaintext ConfigMap URLs:** Adds schema migrations, manual cleanup jobs, and DB row locks to stop double-use races, while exposing production portal domains or sender addresses in version-controlled ConfigMaps.
+* **Option C — Headless Panel-Isolated Redis (`SHA-256` + `GETDEL`) + Secret-Backed SMTP:** Expose dedicated `/auth/password/forgot/{customer,merchant}` and `/auth/password/reset/{customer,merchant}` endpoints with constant `200 OK` anti-enumeration responses, 256-bit `SecureRandom` tokens stored exclusively as SHA-256 hashes in Redis (`15m` TTL, single active link per user+panel, atomic `getAndDelete`), hashed-email rate limits (`60s` cooldown, `5/hr`), portal-branded multipart SMTP emails (`management.health.mail.enabled: false` so SMTP outages cannot crash K8s health probes), Keycloak Admin API password updates (`temporary=false`) followed by global `revokeAllTokens(userId)`, and zero-leak secret injection (`service-secrets` in K8s; gitignored `local-env/.env` copied from `local-env/.env.example` in Mode A, skipped under `@ActiveProfiles("test")`).
+
+**Decision & Consequences:** Adopted **Option C**. Preserves 100% Headless IAM UX across Customer and Merchant portals while locking `INTERNAL` accounts to admin-only resets, prevents token replay races and enumeration leaks with zero PostgreSQL write load, isolates SMTP failures from both user cooldowns and Kubernetes pod liveness probes, and guarantees zero production credentials or domains enter Git history.

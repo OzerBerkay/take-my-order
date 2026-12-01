@@ -107,6 +107,7 @@ nav:
       - 'Stateless Zero-SQL IDOR Shield': security/stateless-idor-shield.md
       - 'Multi-Tier RBAC Governance': security/rbac-governance.md
       - 'Token Lifecycle & Dynamic Revocation': security/token-lifecycle-and-revocation.md
+      - 'Password Reset Architecture': security/password-reset-architecture.md
       - 'Crash-Safe Distributed Update Engine': security/user-update-engine.md
   - 'DevOps & Case Studies':
       - 'Cross-Tenancy Infrastructure (2x OCI)': devops/cross-tenancy-topology.md

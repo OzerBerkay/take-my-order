@@ -6,6 +6,7 @@ The **Identity Service** (`identity-service`, local port `:8184`, PostgreSQL sch
 
 ### 1.1 Core Subdomain Responsibilities
 *   **Portal-Segregated Authentication & Session Proxy:** Brokers login, token refresh, registration, and password management against Keycloak (`Direct Access Grant`), blocking `BANNED` accounts before login and verifying that the JWT `user_type` (`CUSTOMER`, `MERCHANT`, `INTERNAL`) matches the target portal before returning tokens ([Keycloak Architecture](../security/keycloak-architecture.md)).
+*   **Panel-Isolated Self-Service Password Reset:** Orchestrates anti-enumeration email recovery for `CUSTOMER` and `MERCHANT` portals (`INTERNAL` excluded) using SHA-256 hashed one-time Redis tokens (`GETDEL`), portal-branded SMTP delivery, and post-reset global session revocation ([Password Reset Architecture](../security/password-reset-architecture.md)).
 *   **Decentralized RBAC Authority:** Owns the master catalog of roles (time-ordered UUIDv7 `RoleId`), permissions (`is_restricted` delegation flags), and branch-scoped assignments, caching role lookups locally via Caffeine (`roles_cache`, `15m` TTL) and replicating mutations to downstream services via Transactional Outbox and Kafka ([RBAC Governance](../security/rbac-governance.md)).
 *   **Crash-Safe PostgreSQL ↔ Keycloak Synchronization:** Coordinates distributed profile, status, role, and branch updates through the `user_update_intent` state machine so partial failures never leave PostgreSQL and Keycloak diverged ([User Update Engine](../security/user-update-engine.md)).
 *   **Instant Session & Role Revocation:** Writes fine-grained revocation markers (`sid`, `user`, and `role` keys) into Redis for sub-millisecond enforcement inside downstream microservice security filters (`JwtAuthenticationFilter` / `JwtSecurityFilter`) and token refresh flows ([Token Lifecycle & Revocation](../security/token-lifecycle-and-revocation.md)).
@@ -24,13 +25,14 @@ identity-service/
  │    │    └── Entities: User, Role (UUIDv7), Permission, Address,
  │    │        UserUpdateIntent; IdentityDomainServiceImpl
  │    └── identity-application-service
- │         └── Auth, Profile, Address, Admin, Merchant, Role/Perm
- │             Handlers; Intent & Outbox Schedulers
+ │         └── Auth, PasswordReset, Profile, Address, Admin, Merchant,
+ │             Role/Perm Handlers; Intent & Outbox Schedulers
  ├── identity-dataaccess
- │    └── JPA Entities (10+), Repositories, TokenRevocationAdapter
- │        (Redis), Flyway Migrations
+ │    └── JPA Entities (10+), Repositories, TokenRevocationAdapter &
+ │        PasswordResetTokenRedisAdapter (Redis), Flyway Migrations
  ├── identity-infrastructure
- │    └── KeycloakIdentityProviderAdapter (Admin REST & Token API)
+ │    └── KeycloakIdentityProviderAdapter (Admin REST & Token API),
+ │        SmtpEmailSenderAdapter (Multipart HTML/Text SMTP Mail)
  ├── identity-messaging
  │    └── Kafka Publishers (Roles, Permissions, Customer)
  │        Kafka Listeners (RestaurantInfo, Personnel)
@@ -45,13 +47,13 @@ identity-service/
 
 ## 3. REST API Contract & Endpoint Taxonomy
 
-`identity-service` exposes **25+ REST endpoints** across dedicated controllers. Public auth/registration routes and cluster-internal sync routes are permitted at `SecurityConfig`, while all user, merchant, and backoffice routes require a verified JWT (checked against Redis revocation keys in `JwtAuthenticationFilter`) and enforce stateless RBAC via `RoleAuthorizationService` (`roleAuthService`).
+`identity-service` exposes **30+ REST endpoints** across dedicated controllers. Public auth, registration, customer/merchant password-reset routes, and cluster-internal sync routes are explicitly permitted at `SecurityConfig`, while `PUT /auth/password` and all user, merchant, and backoffice routes require a verified JWT (checked against Redis revocation keys in `JwtAuthenticationFilter`) and enforce stateless RBAC via `RoleAuthorizationService` (`roleAuthService`).
 
 ```mermaid
 flowchart TD
     Client["Client / API Gateway"] --> Entry{"API Boundary"}
 
-    Entry -->|"/auth/** & /users/logout*"| Auth["UserAuthController &<br/>UserController<br/>• POST /auth/register/{customer,merchant}<br/>• POST /auth/login/{customer,merchant,internal}<br/>• POST /auth/refresh & PUT /auth/password<br/>• POST /users/logout & /users/logout-all"]
+    Entry -->|"/auth/** & /users/logout*"| Auth["UserAuthController &<br/>UserController<br/>• POST /auth/register/{customer,merchant}<br/>• POST /auth/login/{customer,merchant,internal}<br/>• POST /auth/password/forgot/{customer,merchant}<br/>• GET / POST /auth/password/reset/{customer,merchant}/*<br/>• POST /auth/refresh & PUT /auth/password<br/>• POST /users/logout & /users/logout-all"]
 
     Entry -->|"/users/me/**"| Self["UserProfileController &<br/>UserAddressController<br/>• GET /users/me & PATCH .../profile<br/>• GET .../organizational-units & .../permissions<br/>• CRUD /users/me/addresses"]
 
@@ -70,6 +72,9 @@ Controllers: `UserAuthController`, `UserController`, `UserProfileController`, `U
 | `POST /auth/login/`<br/>`{customer,merchant,internal}` | Public | Portal-segregated login; blocks `BANNED` accounts locally, authenticates via Keycloak, and asserts the JWT `user_type` matches the portal before returning tokens. |
 | `POST /auth/refresh` | Public | Rejects revoked sessions/users (`ALL_TOKENS_REVOKED`) via Redis `checkTokenRevocation` before exchanging the refresh token in Keycloak. |
 | `PUT /auth/password` | Authenticated (Self) | Verifies the caller's current password via Keycloak login and confirms matching new password before updating credentials. |
+| `POST /auth/password/forgot/`<br/>`{customer,merchant}` | Public | Initiates panel-isolated password recovery via SMTP (`SmtpEmailSenderAdapter`) using hashed 15-minute Redis tokens, 60s cooldown + 5/hr rate cap, and a constant `200 OK` anti-enumeration response. |
+| `GET /auth/password/reset/`<br/>`{customer,merchant}/validate` | Public | Read-only pre-validation (`?token=...`) verifying token existence, panel match, and non-restricted account status before rendering the reset form (`200 OK` or `400 INVALID_RESET_TOKEN`). |
+| `POST /auth/password/reset/`<br/>`{customer,merchant}` | Public | Validates `@ValidPassword` and confirmation match before atomic Redis `GETDEL` consumption, updates Keycloak credentials (`temporary=false`), invalidates active reset pointers, and triggers global `revokeAllTokens` (`204 No Content`). |
 | `POST /users/logout` &<br/>`POST /users/logout-all` | Authenticated (Self) | Writes instant revocation markers to Redis (`sid:{sid}:revoke` for current device or `user:{userId}:revoke` for all devices, `7d` TTL) without a synchronous Keycloak roundtrip. |
 | `GET /users/me` &<br/>`PATCH /users/me/profile` | Authenticated (Self) | Reads profile details or updates profile fields (e.g., `firstName`, `lastName`, `imageUrl`, `dateOfBirth`) via crash-safe `user_update_intent`. |
 | `GET /users/me/`<br/>`organizational-units` &<br/>`GET /users/me/permissions` | Authenticated (Self) | Returns the caller's branch UUID bindings and deduplicated effective permissions across assigned roles. |
@@ -189,6 +194,9 @@ Stateless JWTs remain cryptographically valid until expiry; to achieve immediate
 *   **Single-Session Logout:** `sid:{sessionId}:revoke` (`{"type":"single_logout"}`, TTL `7 days`) — blocks that specific device session while leaving other devices active.
 *   **User-Wide Access or Global Revocation:** `user:{userId}:revoke` with `iat` timestamp (`access_token` TTL `5 min` on role/branch changes; `all_tokens` TTL `7 days` on global logout or status ban), evaluated with a `+5s` clock-skew tolerance.
 *   **Role-Wide Invalidation:** `role:{roleId}:revoke` (`{"type":"role_updated", "iat":...}`, TTL `5 min`) — forces immediate refresh for every user holding a mutated role ([Token Lifecycle & Revocation](../security/token-lifecycle-and-revocation.md)).
+
+### 5.3 Self-Service Password Reset & Secret-Backed SMTP Delivery
+Customer and merchant password recovery (`PasswordResetCommandHandler`) stores SHA-256 hashed 256-bit tokens in Redis (`pwd_reset:token:{TYPE}:{hash}`, `15m` TTL, single active link per user+panel via `pwd_reset:user:{TYPE}:{userId}`) with hashed-email rate limiting (`60s` cooldown, `5/hr` cap). `SmtpEmailSenderAdapter` dispatches portal-branded multipart HTML/plain-text emails over STARTTLS (`587`) while `management.health.mail.enabled: false` decouples Kubernetes `/actuator/health` probes from external SMTP outages. If SMTP dispatch fails, the Redis token is immediately rolled back without recording cooldown; once completed, `revokeAllTokens(userId)` terminates every existing session across all devices ([Password Reset Architecture](../security/password-reset-architecture.md)).
 
 ---
 
