@@ -215,7 +215,16 @@ Confirm all **9 containers** *(or **10** if you enabled the optional Compose `po
 1.  Open **IntelliJ IDEA** → click **Open** → select the root **`take-my-order`** folder (or its root `pom.xml` → **Open as Project**).
 2.  Wait for Maven dependency indexing in the bottom progress bar to finish.
 3.  Confirm JDK 21 is selected: **File → Project Structure → Project → SDK = `21`**, then click **OK**.
-4.  **No custom environment variables are needed for default bare-metal Mode A.** Every service `application.yml` already defaults to `DB_PORT=5432`, `localhost:30080`, `localhost:31091..31093`, `localhost:30081`, and `localhost:6379`. *(Only if you enabled the optional Compose Postgres container on `:5433`, set `DB_PORT=5433` in the 4 domain services' Run Configurations.)*
+4.  **Environment Configuration (Default vs. Local `.env` for Password Reset):** No manual IntelliJ Run Configuration environment variables are required for default bare-metal Mode A (`DB_PORT=5432`, `localhost:30080`, `localhost:31091..31093`, `localhost:30081`, `localhost:6379`).
+    *   **Optional Local `.env` for SMTP Password Reset & Compose DB (`identity-service`):** To test real Gmail SMTP password-reset emails in Mode A—or set `DB_PORT=5433` cleanly for `identity-service` without editing IDE Run Configurations—copy the tracked template into a gitignored `local-env/.env` file from the repository root:
+        ```powershell
+        copy local-env\.env.example local-env\.env
+        ```
+        *(macOS / Linux: `cp local-env/.env.example local-env/.env`)*
+        Fill in `MAIL_USERNAME` and `MAIL_PASSWORD` (a 16-character Google App Password with 2FA enabled, **without spaces or quotes**), plus `FRONTEND_CUSTOMER_URL` (`http://localhost:4200`), `FRONTEND_MERCHANT_URL` (`http://localhost:4201`), and uncomment `DB_PORT=5433` if using the optional Compose Postgres container. `identity-service` automatically loads `local-env/.env` via `spring.config.import: optional:file:local-env/.env[.properties]` (active when profile is `!test`, so `mvn test` stays isolated). *(If using Compose Postgres `:5433`, still set `DB_PORT=5433` on `order`, `payment`, and `restaurant` Run Configurations.)*
+
+    !!! warning "Never Commit or Deploy `local-env/.env`"
+        `local-env/.env` is strictly for local Mode A IDE development and is excluded by `.gitignore`. **Never** commit it to Git or copy it into Docker images / Kubernetes clusters; in Mode B and Production, SMTP credentials and portal URLs are injected exclusively via Kubernetes `service-secrets` (see [Password Reset Architecture](../security/password-reset-architecture.md)).
 5.  Start the 5 Spring Boot main classes in the exact order below (open each class and click the green **Run** icon):
 
     1.  **`IdentityServiceApplication`** (`identity-service/.../IdentityServiceApplication.java`, port **`:8184`**):
@@ -315,7 +324,7 @@ Unlike Mode A (Compose), Kubernetes `keycloak.yaml` launches with `args: ["start
 3.  **Import the Realm (3-Click Fast Path):** Click the top-left **Keycloak master** realm dropdown → **Create Realm** → click **Browse...** → choose **`local-env/keycloak/realm-export.json`** from your cloned repository → click **Create**.
     *(If you prefer building the realm, client, and custom token mappers manually from scratch, follow the [Keycloak IAM Setup Guide](keycloak-setup.md).)*
 4.  **Copy the Client Secret:** Ensure **`take-my-order-realm`** is active in the top-left dropdown → click **Clients** → click **`take-my-order-client`** → open the **Credentials** tab → click **Copy** next to **Client Secret**.
-5.  **Update `central-secrets.env`:** Open `infrastructure/k8s/overlays/dev/central-secrets.env`, replace `KEYCLOAK_CLIENT_SECRET=dev-secret-placeholder` with the secret you copied, and save the file.
+5.  **Update `central-secrets.env`:** Open `infrastructure/k8s/overlays/dev/central-secrets.env`, replace `KEYCLOAK_CLIENT_SECRET=dev-secret-placeholder` with the secret you copied, optionally populate `MAIL_USERNAME` and `MAIL_PASSWORD` (16-char Gmail App Password without spaces) if you want to test SMTP password-reset emails in Mode B, and save the file. *(Keep local dev secrets out of commits.)*
 6.  **Re-Apply Secrets & Restart Only the 5 Microservices** (PowerShell from `take-my-order/`):
     ```powershell
     kubectl apply -k infrastructure/k8s/overlays/dev

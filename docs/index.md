@@ -22,7 +22,7 @@ hide:
       </div>
     </div>
     <div class="pub-stats">
-      <span class="stat-item"><strong>33</strong> In-Depth Chapters</span>
+      <span class="stat-item"><strong>34</strong> In-Depth Chapters</span>
       <span class="stat-divider">·</span>
       <span class="stat-item"><strong>90+</strong> Verified Endpoints</span>
       <span class="stat-divider">·</span>
@@ -360,11 +360,11 @@ hide:
   </div>
 </div>
 
-<!-- SECTION 3: SECURITY & IAM (6 Cards = 2x3 Grid) -->
+<!-- SECTION 3: SECURITY & IAM (7 Cards) -->
 <div class="editorial-section" id="security-iam">
   <div class="section-masthead">
     <h2 class="section-title">🛡️ Enterprise Security, Identity &amp; Zero-Trust Governance</h2>
-    <p class="section-desc">Sub-millisecond authorization, role-bound tenant isolation, multi-tier RBAC, and crash-safe user synchronization.</p>
+    <p class="section-desc">Sub-millisecond authorization, role-bound tenant isolation, multi-tier RBAC, secret-backed password recovery, and crash-safe user synchronization.</p>
   </div>
   <div class="stories-grid">
     <a href="security/stateless-idor-shield/" class="story-card">
@@ -423,6 +423,21 @@ hide:
       </div>
       <div class="story-card-footer">
         <span>Berkay Özer · Session Security</span>
+        <span class="story-arrow">Read →</span>
+      </div>
+    </a>
+
+    <a href="security/password-reset-architecture/" class="story-card">
+      <div>
+        <div class="story-card-header">
+          <span class="card-tag">PASSWORD RESET</span>
+          <span class="reading-time">13 min read</span>
+        </div>
+        <h3 class="story-card-title">Password Reset Architecture &amp; Secret-Backed Delivery</h3>
+        <p class="story-card-excerpt">Panel-isolated customer/merchant recovery with SHA-256 Redis GETDEL tokens, anti-enumeration guards, SMTP rollback isolation, and zero-leak secret config.</p>
+      </div>
+      <div class="story-card-footer">
+        <span>Berkay Özer · Account Recovery</span>
         <span class="story-arrow">Read →</span>
       </div>
     </a>
@@ -575,10 +590,10 @@ hide:
       <div>
         <div class="story-card-header">
           <span class="card-tag">GOVERNANCE</span>
-          <span class="reading-time">16 min read</span>
+          <span class="reading-time">17 min read</span>
         </div>
-        <h3 class="story-card-title">Architectural Decision Records (ADRs): The 8 Decisions</h3>
-        <p class="story-card-excerpt">Engineering rationale behind 2x OCI LPG peering, per-order escrow, In-Place Outbox, Caffeine IDOR, native ARM64 Jenkins, Avro, and O(1) Redis revocation.</p>
+        <h3 class="story-card-title">Architectural Decision Records (ADRs): The 9 Decisions</h3>
+        <p class="story-card-excerpt">Engineering rationale behind 2x OCI LPG peering, per-order escrow, In-Place Outbox, Caffeine IDOR, native ARM64 Jenkins, Avro, O(1) revocation, and password reset.</p>
       </div>
       <div class="story-card-footer">
         <span>Berkay Özer · Architecture ADRs</span>
