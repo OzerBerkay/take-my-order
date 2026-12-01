@@ -1,12 +1,17 @@
 package com.berkay.identity.service.application.rest;
 
+import com.berkay.identity.service.domain.valueobject.UserType;
 import com.berkay.identity.service.dto.command.CreateUserResponse;
+import com.berkay.identity.service.dto.command.ForgotPasswordCommand;
+import com.berkay.identity.service.dto.command.PasswordResetResponse;
 import com.berkay.identity.service.dto.command.RegisterCustomerCommand;
 import com.berkay.identity.service.dto.command.RegisterMerchantCommand;
 import com.berkay.identity.service.dto.command.LoginCommand;
 import com.berkay.identity.service.dto.command.RefreshTokenCommand;
+import com.berkay.identity.service.dto.command.ResetPasswordCommand;
 import com.berkay.identity.service.dto.command.TokenResponse;
 import com.berkay.identity.service.dto.command.UpdatePasswordCommand;
+import com.berkay.identity.service.dto.command.ValidateResetTokenResponse;
 import com.berkay.identity.service.ports.input.service.AuthApplicationService;
 import com.berkay.identity.service.ports.input.service.UserApplicationService;
 import jakarta.validation.Valid;
@@ -94,6 +99,44 @@ public class UserAuthController {
     public ResponseEntity<Void> updatePassword(@RequestBody @Valid UpdatePasswordCommand command) {
         log.info("Received password update request for current user");
         authApplicationService.updatePassword(command);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/password/forgot/customer")
+    public ResponseEntity<PasswordResetResponse> forgotCustomerPassword(@RequestBody @Valid ForgotPasswordCommand command) {
+        log.info("Received customer forgot password request for email: {}", command.getEmail());
+        return ResponseEntity.ok(authApplicationService.requestPasswordReset(command, UserType.CUSTOMER));
+    }
+
+    @PostMapping("/password/forgot/merchant")
+    public ResponseEntity<PasswordResetResponse> forgotMerchantPassword(@RequestBody @Valid ForgotPasswordCommand command) {
+        log.info("Received merchant forgot password request for email: {}", command.getEmail());
+        return ResponseEntity.ok(authApplicationService.requestPasswordReset(command, UserType.MERCHANT));
+    }
+
+    @GetMapping("/password/reset/customer/validate")
+    public ResponseEntity<ValidateResetTokenResponse> validateCustomerResetToken(@RequestParam("token") String token) {
+        log.info("Received customer password reset token validation request");
+        return ResponseEntity.ok(authApplicationService.validateResetToken(token, UserType.CUSTOMER));
+    }
+
+    @GetMapping("/password/reset/merchant/validate")
+    public ResponseEntity<ValidateResetTokenResponse> validateMerchantResetToken(@RequestParam("token") String token) {
+        log.info("Received merchant password reset token validation request");
+        return ResponseEntity.ok(authApplicationService.validateResetToken(token, UserType.MERCHANT));
+    }
+
+    @PostMapping("/password/reset/customer")
+    public ResponseEntity<Void> resetCustomerPassword(@RequestBody @Valid ResetPasswordCommand command) {
+        log.info("Received customer reset password request");
+        authApplicationService.resetPassword(command, UserType.CUSTOMER);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/password/reset/merchant")
+    public ResponseEntity<Void> resetMerchantPassword(@RequestBody @Valid ResetPasswordCommand command) {
+        log.info("Received merchant reset password request");
+        authApplicationService.resetPassword(command, UserType.MERCHANT);
         return ResponseEntity.noContent().build();
     }
 }

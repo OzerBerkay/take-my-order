@@ -13,6 +13,8 @@ public interface UserRepository {
     Optional<User> findById(com.berkay.identity.service.domain.valueobject.UserId userId);
 
     Optional<User> findByEmail(String email);
+
+    Optional<User> findByEmailIgnoreCase(String email);
     
     Optional<User> findByExternalId(String externalId);
 

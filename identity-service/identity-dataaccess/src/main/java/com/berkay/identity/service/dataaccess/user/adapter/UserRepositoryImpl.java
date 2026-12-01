@@ -91,6 +91,17 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public Optional<User> findByEmailIgnoreCase(String email) {
+        if (email == null || email.isBlank()) {
+            return Optional.empty();
+        }
+        return userJpaRepository.findByEmail(email)
+                .or(() -> userJpaRepository.findFirstByEmailIgnoreCase(email))
+                .map(this::reconstructUser);
+    }
+
+    @Override
     public Optional<User> findByPhoneNumber(String phoneNumber) {
         return userJpaRepository.findByPhoneNumber(phoneNumber).map(this::reconstructUser);
     }
