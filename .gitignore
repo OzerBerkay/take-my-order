@@ -151,3 +151,9 @@ infrastructure/k8s/overlays/central-hub/central-secrets.env
 .agents/
 
 /site/
+
+# Local IDE Environment Secrets
+.env
+.env.local
+local-env/.env
+local-env/.env.local
