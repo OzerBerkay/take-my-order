@@ -17,6 +17,22 @@ spring:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
       port: ${SPRING_DATA_REDIS_PORT:6379}
 
+  mail:
+    host: ${SPRING_MAIL_HOST:smtp.gmail.com}
+    port: ${SPRING_MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SPRING_MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${SPRING_MAIL_STARTTLS_ENABLE:true}
+            required: ${SPRING_MAIL_STARTTLS_REQUIRED:true}
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
   security:
     oauth2:
       resourceserver:
@@ -93,6 +109,16 @@ identity-service:
     # Canlı (Production) ortamlarda KESİNLİKLE false kalmalıdır.
     reset-db: ${RESET_DB:false}
     reset-keycloak: ${RESET_KEYCLOAK:false}
+  mail:
+    customer-from-name: ${MAIL_CUSTOMER_FROM_NAME:Take My Order}
+    merchant-from-name: ${MAIL_MERCHANT_FROM_NAME:Take My Order Partners}
+  password-reset:
+    customer-base-url: ${FRONTEND_CUSTOMER_URL:http://localhost:4200}
+    merchant-base-url: ${FRONTEND_MERCHANT_URL:http://localhost:4201}
+    reset-path: ${FRONTEND_RESET_PASSWORD_PATH:/reset-password}
+    token-expiration-minutes: ${PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES:15}
+    request-cooldown-seconds: ${PASSWORD_RESET_COOLDOWN_SECONDS:60}
+    hourly-max-requests: ${PASSWORD_RESET_HOURLY_MAX_REQUESTS:5}
 
 
 # ==========================================
@@ -139,6 +165,9 @@ kafka-producer-config:
 # GÖZLEMLENEBİLİRLİK (OBSERVABILITY & TRACING)
 # ==========================================
 management:
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -163,3 +192,12 @@ springdoc:
     enabled: ${SWAGGER_ENABLED:true}
   swagger-ui:
     enabled: ${SWAGGER_ENABLED:true}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: "!test"
+    import:
+      - optional:file:local-env/.env[.properties]
+      - optional:file:../../local-env/.env[.properties]

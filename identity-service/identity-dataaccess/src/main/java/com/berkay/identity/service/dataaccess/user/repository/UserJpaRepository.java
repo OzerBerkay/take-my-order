@@ -22,6 +22,8 @@ public interface UserJpaRepository extends JpaRepository<UserEntity, UUID>, JpaS
     // Login olurken veya kayıt sırasında email kontrolü için
     Optional<UserEntity> findByEmail(String email);
 
+    Optional<UserEntity> findFirstByEmailIgnoreCase(String email);
+
     // Telefon numarası unique olduğu için kayıt öncesi kontrol amaçlı
     Optional<UserEntity> findByPhoneNumber(String phoneNumber);
 
