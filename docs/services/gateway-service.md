@@ -76,3 +76,19 @@ When JWT authentication fails on the `@Order(1)` chain, `CustomAuthenticationEnt
 *   **Placement & Zero-Downtime Rollouts:** Pinned to `node-type: gateway` (`k8s-worker-edge`) with `podAntiAffinity`, `RollingUpdate` (`maxSurge: 1`, `maxUnavailable: 0`), resource bounds `256Mi–600Mi` RAM / `200m–800m` CPU, and `/actuator/health` liveness & readiness probes.
 *   **Autoscaling (`gateway-service-hpa`):** Scales between `1` and `2` replicas at `70%` target CPU utilization ([HPA & Autoscaling](../devops/hpa-and-autoscaling.md)).
 *   **Observability & Tracing:** Exposes `/actuator/health`, `/actuator/info`, and `/actuator/prometheus` metrics tagged with `application=gateway-service`, and propagates distributed trace contexts via Micrometer Brave to Zipkin (`ZIPKIN_URL`, `TRACING_SAMPLING_PROBABILITY`).
+
+---
+
+## 5. Live Swagger Hub & Distributed Trace Proof
+
+<div class="showcase-grid" markdown="1">
+<figure class="showcase-card" markdown="1">
+![Centralized Read-Only OpenAPI 3.1 Swagger Hub on Gateway Service](../assets/showcase/devops/devops-swagger-hub.png){ loading=lazy }
+<figcaption markdown="1">**Unified OpenAPI 3.1 Hub (`api.<domain>.com/swagger-ui.html`):** Aggregates all 5 service contracts behind one dropdown in production *Read-Only Showcase Mode*.</figcaption>
+</figure>
+
+<figure class="showcase-card" markdown="1">
+![Grafana Zipkin Cross-Service Distributed Trace Waterfall](../assets/showcase/devops/devops-grafana-zipkin-trace.png){ loading=lazy }
+<figcaption markdown="1">**Live Zipkin Distributed Trace (`gateway-service` → `identity-service`):** Propagates 11 spans across reactive Gateway security filters (`768 µs`) into `identity-service` (`688 µs`). Explore all screens in [Platform Visual Showcase](../architecture/platform-showcase.md).</figcaption>
+</figure>
+</div>

@@ -105,3 +105,19 @@ At request time, downstream microservices never call `identity-service` to evalu
 * **Global Capability Checks (`hasPermission`):** Iterates the caller's `role_ids` and checks `Set.contains(requiredPermission)` in `O(1)` lookup time per role—forming the effective union across assigned roles for non-tenant endpoints (e.g., `can_read_all_orders`, `can_view_permissions`).
 * **Tenant-Scoped Checks (`hasPermissionForRestaurant`, `hasPermissionForWallet`, `hasPermissionForOrg`):** Never flattens permissions across branches; each `roleId` is verified individually against its bound `organizationalUnitId` before testing `Set.contains(requiredPermission)` to eliminate Cross-Branch Privilege Bleed (detailed in [Stateless Zero-SQL IDOR Shield](stateless-idor-shield.md)).
 * **`O(1)` Role-Level Token Invalidation:** Whenever a custom role is modified (`UpdateRoleCommandHandler`) or deleted (`DeleteRoleCommandHandler`), `identity-service` does **not** scan or revoke individual users (`O(N)`). Instead, it writes a single Redis key—`role:{roleId}:revoke` with a 5-minute TTL matching access token lifetime—so the very next request from any affected user triggers `401 ACCESS_TOKEN_REVOKED` via the batched Redis `MGET` filter and performs a silent token refresh (see [Token Lifecycle & Revocation](token-lifecycle-and-revocation.md)).
+
+---
+
+## Live Partners Portal RBAC Proof
+
+<div class="showcase-grid" markdown="1">
+<figure class="showcase-card" markdown="1">
+![Dynamic Branch-Scoped RBAC Role Matrix](../assets/showcase/partners/partners-rbac-roles.png){ loading=lazy }
+<figcaption markdown="1">**Branch Role Matrix:** Distinguishes static owner roles (`Restoran Sahibi · 28 permissions`) from custom branch roles (`Garson · 12 permissions`) synchronized across microservices via `identity-role-events`.</figcaption>
+</figure>
+
+<figure class="showcase-card" markdown="1">
+![Fine-Grained Permission Builder Enforcing Subset Delegation](../assets/showcase/partners/partners-rbac-permission-modal.png){ loading=lazy }
+<figcaption markdown="1">**Subset Delegation Builder:** Domain-grouped permission matrix preventing branch managers from delegating permissions outside their own effective set. See [Platform Visual Showcase](../architecture/platform-showcase.md) for the full visual tour.</figcaption>
+</figure>
+</div>

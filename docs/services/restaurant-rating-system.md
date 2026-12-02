@@ -236,3 +236,19 @@ Handled centrally by `OrderGlobalExceptionHandler` via standardized `ErrorDTO` r
 | `404` | `ORDER_NOT_FOUND` /<br/>`REVIEW_NOT_FOUND` | Target `orderId` or `reviewId` does not exist. |
 | `409` | `REVIEW_ALREADY_EXISTS` | Order has already been reviewed (`is_reviewed == true` or `uk_order_reviews_order_id` conflict). |
 | `409` | `ORDER_CONFLICT` | Optimistic lock collision on concurrent aggregate modification. |
+
+---
+
+## 7. Live Platform UI Proof
+
+<div class="showcase-grid" markdown="1">
+<figure class="showcase-card is-tall" markdown="1">
+![Verified Restaurant Reviews with Masked Names and Official Replies](../assets/showcase/customer/customer-reviews.png){ loading=lazy }
+<figcaption markdown="1">**Customer Public Review Feed:** Privacy-masked reviewer names (`B*** Ö***`), verified star ratings, and official merchant responses replicated back to catalog scores via `restaurant-rating-updated`.</figcaption>
+</figure>
+
+<figure class="showcase-card" markdown="1">
+![Merchant Review Management with 7-Day Reply Window Guard](../assets/showcase/partners/partners-reviews-reply.png){ loading=lazy }
+<figcaption markdown="1">**Partner Review Moderation:** Displays live average rating (`4.6 / 5.0`), enforces the 7-day single-reply guard, and links directly to source orders. Explore all screens in [Platform Visual Showcase](../architecture/platform-showcase.md).</figcaption>
+</figure>
+</div>
