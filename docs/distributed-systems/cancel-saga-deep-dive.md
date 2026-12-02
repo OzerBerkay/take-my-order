@@ -230,8 +230,23 @@ Legacy versions of the platform stored free-text `List<String> failureMessages` 
 | `CUSTOMER_UNREACHABLE` | Staff/courier cancel (`IN_DELIVERY`) | Customer fault. Forces `RECORD_WASTE`; `cancelWithoutRefund()` transitions directly to `CANCELLED` (zero Kafka, no refund). |
 | `WRONG_ADDRESS` | Staff/courier cancel (`IN_DELIVERY`) | Customer fault. Forces `RECORD_WASTE`; `cancelWithoutRefund()` transitions directly to `CANCELLED` (zero Kafka, no refund). |
 
-### 8.1 Related Documentation
+### 8.1 Live Platform UI Proof
 
+<div class="showcase-grid" markdown="1">
+<figure class="showcase-card" markdown="1">
+![Cancel SAGA Modal — Stage APPROVED with Explicit Stock vs Waste Choice](../assets/showcase/partners/partners-cancel-saga-stock-or-waste.png){ loading=lazy }
+<figcaption markdown="1">**Stage-Aware Cancel SAGA (`APPROVED`):** Requires explicit `RESTORE_STOCK` vs. `RECORD_WASTE` selection before launching parallel Fork-Join compensation.</figcaption>
+</figure>
+
+<figure class="showcase-card" markdown="1">
+![Cancel SAGA Modal — Stage IN_DELIVERY with Logistics Reasons](../assets/showcase/partners/partners-cancel-saga-delivery.png){ loading=lazy }
+<figcaption markdown="1">**Stage-Aware Cancel SAGA (`IN_DELIVERY`):** Restricts choices to logistics/customer-fault `CancelReason` values while enforcing automatic domain waste rules.</figcaption>
+</figure>
+</div>
+
+### 8.2 Related Documentation
+
+- [Platform Visual Showcase](../architecture/platform-showcase.md) — Complete 22-screen guided walkthrough including the live kitchen board.
 - [SAGA Orchestration Pattern](saga-orchestration.md) — End-to-end order lifecycle state machine, forward stage gating, and compensation overview.
 - [Transactional Outbox Pattern](transactional-outbox.md) — Polling schedulers, cleaner jobs, and atomic database-plus-Kafka publishing.
 - [Escrow & Settlement](escrow-and-settlement.md) — Mini Order Escrow Pool (`HOLDING` → `RELEASED` / `REFUNDED`) and wallet ledger invariants.

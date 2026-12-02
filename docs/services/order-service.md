@@ -211,3 +211,19 @@ erDiagram
 *   `restaurant-information`: Consumes `RestaurantInformationAvroModel` to synchronize `"order".restaurant_replica` and `"order".product_replica`.
 *   `customer`: Consumes `CustomerAvroModel` (`CustomerKafkaListener`) to populate `"order".customers`.
 *   `identity-role-events` & `identity-permission-events`: Consume `RoleEventAvroModel` and `PermissionEventAvroModel` to maintain `"order".roles_replica`, `"order".permissions_replica`, and `"order".role_permissions_replica`.
+
+---
+
+## 7. Live Platform UI & Production Telemetry Proof
+
+<div class="showcase-grid" markdown="1">
+<figure class="showcase-card" markdown="1">
+![Live SAGA Order Progress Tracker](../assets/showcase/customer/customer-live-tracking.png){ loading=lazy }
+<figcaption markdown="1">**Customer Live SAGA Tracker:** Visualizes real-time progression across the 8 forward stages of `order-service`'s 10-state FSM (`PENDING` → `PAID` → `WAITING_FOR_APPROVAL` → `APPROVED` → `PREPARING` → `READY_FOR_PICKUP` → `IN_DELIVERY` → `DELIVERED`, alongside the `CANCELLING` → `CANCELLED` rollback path).</figcaption>
+</figure>
+
+<figure class="showcase-card" markdown="1">
+![Grafana Spring Boot 3.x Statistics Dashboard for order-service](../assets/showcase/devops/devops-grafana-prometheus-overview.png){ loading=lazy }
+<figcaption markdown="1">**Production Prometheus / Grafana Telemetry (`order-service`):** Steady `34.1%` JVM heap, zero memory leaks, and ~3% CPU across a 6-hour OCI ARM64 production window. See all 22 screens in [Platform Visual Showcase](../architecture/platform-showcase.md).</figcaption>
+</figure>
+</div>

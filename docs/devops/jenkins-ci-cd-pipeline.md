@@ -89,3 +89,12 @@ When operating the **4-Node Hybrid Multi-Cloud** topology (`Oracle ARM64` + `AWS
 !!! tip "Related Setup & Edge Frontend CI/CD"
     * For full Hybrid Multi-Cloud & AWS Gateway instructions (Security Groups, Flannel VXLAN `UDP 8472`, Docker Hub setup), see [Alternative: 4-Node Hybrid Multi-Cloud Setup](../installation/hybrid-cloud-aws-oracle-setup.md).
     * For how the same `devops-jenkins-server` builds and `rsync`-deploys the three Angular portals to Bare-Metal Host Nginx (`:30088`) on `k8s-worker-edge`, see [Subdomain & Portal Routing](../architecture/subdomain-and-portals.md).
+
+---
+
+## Live Self-Hosted ARM64 Jenkins Controller
+
+<figure class="showcase-card" markdown="1">
+![Native ARM64 Self-Hosted Jenkins Multi-Pipeline Controller](../assets/showcase/devops/devops-jenkins-pipelines.png){ loading=lazy }
+<figcaption markdown="1">**Dual Production Pipelines on `devops-jenkins-server`:** Unified native ARM64 Jenkins controller running both `take-my-order-backend` (K3s private SSH `ctr` image streaming) and `take-my-order-frontend` (change-detected Angular builds + `rsync`). See [Platform Visual Showcase](../architecture/platform-showcase.md) for the full visual walkthrough.</figcaption>
+</figure>

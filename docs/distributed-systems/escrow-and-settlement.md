@@ -199,8 +199,23 @@ Dedicated per-order escrow records allow finance and operations teams to reconci
 | **Daily Refunded Volume** | `status = 'REFUNDED'` and `updated_at >= startOfDay (UTC)` | Reconciles directly against `REFUND` credits returned to customer wallets. |
 | **`T+N` Rolling Reserve Readiness** | `created_at` & `updated_at` timestamps (`idx_order_escrows_created_at`) | Supports future delayed-payout or dispute-holdback policies without modifying table schemas. |
 
-### 5.1 Related Documentation
+### 5.1 Live Platform UI Proof
 
+<div class="showcase-grid" markdown="1">
+<figure class="showcase-card" markdown="1">
+![Partner Escrow Custody & Settlement Ledger Dashboard](../assets/showcase/partners/partners-escrow-wallet.png){ loading=lazy }
+<figcaption markdown="1">**Partner Escrow & Financial Summary (`GET /wallets/{ownerId}/financial-summary`):** Separates *Withdrawable Net Balance* from active **Escrow Custody (`HOLDING`)** and displays autonomous `ORDER_PAYOUT` credits.</figcaption>
+</figure>
+
+<figure class="showcase-card is-tall" markdown="1">
+![Customer Digital Wallet & Immutable Transaction Ledger](../assets/showcase/customer/customer-wallet.png){ loading=lazy }
+<figcaption markdown="1">**Customer Wallet & Refund Ledger:** `TAKEMYORDER PAY` balance card and auditable `ORDER_PAYMENT` / `ORDER_REFUND` ledger rows backed by pessimistic locking in `payment-service`.</figcaption>
+</figure>
+</div>
+
+### 5.2 Related Documentation
+
+- [Platform Visual Showcase](../architecture/platform-showcase.md) — Complete 22-screen guided walkthrough across portals, CI/CD, and observability.
 - [SAGA Orchestration Pattern](saga-orchestration.md) — Order lifecycle states, payment capture, and cancellation triggers.
 - [Cancel SAGA Deep Dive](cancel-saga-deep-dive.md) — Refund compensation legs and zero-Kafka no-refund delivery edge cases.
 - [Transactional Outbox Pattern](transactional-outbox.md) — Reliable delivery outbox scheduling and at-least-once semantics.

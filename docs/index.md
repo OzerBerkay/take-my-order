@@ -22,9 +22,9 @@ hide:
       </div>
     </div>
     <div class="pub-stats">
-      <span class="stat-item"><strong>34</strong> In-Depth Chapters</span>
+      <span class="stat-item"><strong>35</strong> In-Depth Chapters</span>
       <span class="stat-divider">·</span>
-      <span class="stat-item"><strong>90+</strong> Verified Endpoints</span>
+      <span class="stat-item"><strong>100+</strong> Verified Endpoints</span>
       <span class="stat-divider">·</span>
       <span class="stat-item"><strong>7-Node</strong> Cluster Topology</span>
     </div>
@@ -33,6 +33,7 @@ hide:
 
 <div class="setup-quickbar">
   <span class="setup-quickbar-label">⚡ DIRECT RUNBOOKS:</span>
+  <a href="architecture/platform-showcase/" class="setup-quickbar-btn">🖼️ Visual Showcase (22 Screens) →</a>
   <a href="installation/local-setup/" class="setup-quickbar-btn">💻 Local Setup →</a>
   <a href="installation/seven-node-cluster-setup/" class="setup-quickbar-btn">🌐 7-Node Prod (2x OCI) →</a>
   <a href="installation/hybrid-cloud-aws-oracle-setup/" class="setup-quickbar-btn">☁️ 4-Node Hybrid (OCI+AWS) →</a>
@@ -72,13 +73,28 @@ hide:
   </div>
 </div>
 
-<!-- SECTION 1: ARCHITECTURE & MICROSERVICES (12 Cards = 4x3 Grid) -->
+<!-- SECTION 1: ARCHITECTURE & MICROSERVICES (13 Cards) -->
 <div class="editorial-section" id="architecture-services">
   <div class="section-masthead">
     <h2 class="section-title">🏛️ Architecture &amp; Domain Microservices</h2>
-    <p class="section-desc">Domain-Driven Design (DDD), Hexagonal ports-and-adapters, core engineering competencies, and domain service specifications.</p>
+    <p class="section-desc">Live visual platform tour, Domain-Driven Design (DDD), Hexagonal ports-and-adapters, core engineering competencies, and domain service specifications.</p>
   </div>
   <div class="stories-grid">
+    <a href="architecture/platform-showcase/" class="story-card">
+      <div>
+        <div class="story-card-header">
+          <span class="card-tag">VISUAL TOUR</span>
+          <span class="reading-time">22 screens</span>
+        </div>
+        <h3 class="story-card-title">Platform Visual Showcase &amp; Guided Walkthrough</h3>
+        <p class="story-card-excerpt">Curated visual walkthrough of the Customer Portal, Partners Kitchen &amp; Escrow Hub, Cancel SAGA, Dynamic RBAC, Swagger Hub, ARM64 Jenkins, and live Grafana/Zipkin telemetry.</p>
+      </div>
+      <div class="story-card-footer">
+        <span>Berkay Özer · Live Showcase</span>
+        <span class="story-arrow">Explore →</span>
+      </div>
+    </a>
+
     <a href="architecture/project-overview/" class="story-card">
       <div>
         <div class="story-card-header">

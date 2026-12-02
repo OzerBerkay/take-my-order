@@ -76,6 +76,18 @@ The architecture follows **Hexagonal Architecture (Ports & Adapters)** and **Dom
 
 ---
 
+## 🖼️ Platform Visual Preview
+
+Prefer inspecting the live platform at a glance without deploying locally? Explore the full **22-screen guided visual walkthrough** (Customer Portal, Partners Kitchen & Escrow Hub, State-Aware Cancel SAGA, Dynamic RBAC, Swagger Hub, ARM64 Jenkins, and live Grafana/Zipkin telemetry) on the **[Interactive Engineering Portal](https://ozerberkay.github.io/take-my-order/architecture/platform-showcase/)**:
+
+| B2C Customer Portal (`restaurant-service` + `order-service`) | B2B Escrow Custody & Settlement (`payment-service`) |
+| :---: | :---: |
+| ![Customer Portal Discovery](docs/assets/showcase/customer/customer-home.png) | ![Partner Escrow & Financial Settlement](docs/assets/showcase/partners/partners-escrow-wallet.png) |
+| **State-Aware Cancel SAGA (Stock Restore vs. Waste)** | **Live Grafana / Prometheus Telemetry (`order-service`)** |
+| ![Cancel SAGA Stock vs Waste](docs/assets/showcase/partners/partners-cancel-saga-stock-or-waste.png) | ![Grafana Spring Boot 3 Telemetry](docs/assets/showcase/devops/devops-grafana-prometheus-overview.png) |
+
+---
+
 ## 🎯 Key Engineering Competencies
 
 This project serves as a practical implementation guide for the following advanced architectural patterns and engineering principles:
@@ -161,7 +173,7 @@ flowchart TD
 | **💳 Payment Service** (`payment-service`) | `8182` | Manages customer & merchant wallets, holds and releases order escrow funds, settles merchant payouts on delivery, and processes SAGA refunds. |
 | **🍽️ Restaurant Service** (`restaurant-service`) | `8183` | Governs restaurant branches, menus, categories, cuisines, branch personnel, pre-approval stock validation, and synchronized ratings. |
 
-*   **Centralized Swagger UI Hub (`:8080/swagger-ui.html`):** Rather than exposing multiple documentation ports, `gateway-service` utilizes SpringDoc WebFlux UI to rewrite and aggregate `/api-docs/{identity,order,payment,restaurant}` routes to downstream services' `/v3/api-docs` endpoints—allowing consumers to inspect 90+ REST endpoint contracts and schemas from a single dropdown interface without touching internal container ports. In production, it operates in **Read-Only Showcase Mode** (`SWAGGER_SUPPORTED_SUBMIT_METHODS=""`, disabling browser "Try it out" execution), while remaining fully interactive in local and Kubernetes `dev` environments.
+*   **Centralized Swagger UI Hub (`:8080/swagger-ui.html`):** Rather than exposing multiple documentation ports, `gateway-service` utilizes SpringDoc WebFlux UI to rewrite and aggregate `/api-docs/{identity,order,payment,restaurant}` routes to downstream services' `/v3/api-docs` endpoints—allowing consumers to inspect 100+ REST endpoint contracts and schemas from a single dropdown interface without touching internal container ports. In production, it operates in **Read-Only Showcase Mode** (`SWAGGER_SUPPORTED_SUBMIT_METHODS=""`, disabling browser "Try it out" execution), while remaining fully interactive in local and Kubernetes `dev` environments.
 
 > [!NOTE]
 > **Merchant-Managed Delivery & Non-Cancellable Order Policy:** Delivery handoffs (`start-delivery`, `deliver`) are executed by authorized **`MERCHANT`** branch personnel; there is no separate courier service. Order cancellations are restricted to authorized `MERCHANT` staff, `INTERNAL` admins (`/force-cancel`), or automated `restaurant-service` validation rejections—customers cannot cancel orders directly.
@@ -221,7 +233,7 @@ The platform supports two documented Kubernetes production topologies plus Docke
 
 ## 📑 Reference Metrics & Deep Dives
 
-*   **Platform Footprint:** `4` domain microservices + `1` edge API Gateway, covering **`90+` REST endpoints** and **`100+` automated integration requests** verified via [`TakeMyOrder.postman_collection.json`](TakeMyOrder.postman_collection.json) alongside the centralized **Swagger UI Hub (`:8080/swagger-ui.html`)** (read-only showcase mode in production, interactive locally).
+*   **Platform Footprint:** `4` domain microservices + `1` edge API Gateway, covering **`100+` REST endpoints** and **`110+` automated integration requests** verified via [`TakeMyOrder.postman_collection.json`](TakeMyOrder.postman_collection.json) alongside the centralized **Swagger UI Hub (`:8080/swagger-ui.html`)** (read-only showcase mode in production, interactive locally).
 *   **Data & Event Topology:** `5` dedicated PostgreSQL schemas and **`10+` Avro-backed Kafka topics** provisioned across a **3-broker cluster** (`3` partitions and replication factor `3`).
 *   **Next Chapters:** Continue to [System Design & Topology](docs/architecture/system-design.md), [Order Service](docs/services/order-service.md), or [SAGA Orchestration](docs/distributed-systems/saga-orchestration.md) for implementation-level deep dives.
 
